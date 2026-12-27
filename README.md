@@ -1,6 +1,8 @@
 # VN Barber · app de agendamento
 
-App próprio da VN Barber para substituir o App Barber: o cliente marca sem senha, paga antes pelo Pix ou cartão, e o dono acompanha agenda, faturamento e clientes. Este repositório ainda tem só o plano e o vídeo de apresentação (`video/`); o código vem depois da conversa com o dono.
+App próprio da VN Barber. O plano completo, com tudo que o Farol da Barbearia tem, está em [PLANO.md](PLANO.md).
+
+Resumo: substituir o App Barber: o cliente marca sem senha, paga antes pelo Pix ou cartão, e o dono acompanha agenda, faturamento e clientes. Este repositório ainda tem só o plano e o vídeo de apresentação (`video/`); o código vem depois da conversa com o dono.
 
 ## Telas
 
