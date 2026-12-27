@@ -1,0 +1,25 @@
+{
+  "name": "vnbarber-video",
+  "version": "1.0.0",
+  "description": "Vídeo de apresentação da VN Barber em Remotion",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Apresentacao out/vnbarber-apresentacao.mp4",
+    "player": "esbuild player/main.tsx --bundle --minify --format=iife --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --outfile=player/dist/player.js"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.551",
+    "@remotion/google-fonts": "^4.0.551",
+    "@remotion/player": "^4.0.551",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.551"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  },
+  "private": true
+}
