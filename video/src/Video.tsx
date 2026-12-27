@@ -6,13 +6,14 @@ import { Caption, Phone, Pill, Pole, Scene, Words, ease, useSpring } from "./ui"
 export const FPS = 30;
 const S = [
   { id: "intro", d: 120 },
-  { id: "hoje", d: 180 },
-  { id: "site", d: 270 },
+  { id: "hoje", d: 150 },
+  { id: "site", d: 210 },
   { id: "agenda", d: 300 },
+  { id: "instala", d: 210 },
   { id: "pix", d: 180 },
   { id: "ia", d: 270 },
-  { id: "painel", d: 300 },
-  { id: "fim", d: 240 },
+  { id: "painel", d: 270 },
+  { id: "fim", d: 210 },
 ];
 export const TOTAL = S.reduce((a, s) => a + s.d, 0);
 const at = (id: string) => S.slice(0, S.findIndex((s) => s.id === id)).reduce((a, s) => a + s.d, 0);
@@ -62,122 +63,114 @@ const Hoje: React.FC = () => {
   );
 };
 
-/* 3. Site novo */
-const Site: React.FC = () => {
+/* Janela de navegador com a tela real do site. */
+const Browser: React.FC<{ src: string; url: string; top: number; delay?: number; zoom?: number }> = ({ src, url, top, delay = 0, zoom = 0 }) => {
   const f = useCurrentFrame();
-  const scroll = ease(f, 120, 230, 0, -1650);
+  const s = useSpring(delay, 18);
+  const chars = Math.round(ease(f, delay + 8, delay + 34, 0, url.length));
   return (
-    <Scene dur={dur("site")}>
-      <Caption kicker="1. Site novo" title="Bonito e feito pro celular" />
-      <Phone delay={8}>
-        <div style={{ position: "absolute", inset: 0, transform: `translateY(${scroll}px)` }}>
-          <div style={{ position: "relative", height: 1456 }}>
-            <Img src={img("images/interior-1.webp")} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", transform: `scale(${1.2 - f / 1400})` }} />
-            <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(11,11,11,.5), rgba(11,11,11,.3) 35%, #0b0b0b 85%)" }} />
-            <div style={{ position: "absolute", left: 50, right: 50, top: 70, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <div style={{ fontFamily: anton, fontSize: 52 }}>VN <span style={{ color: C.y }}>BARBER</span></div>
-              <div style={{ background: C.y, color: "#000", fontWeight: 800, fontSize: 32, padding: "16px 28px", borderRadius: 99 }}>Agendar</div>
-            </div>
-            <div style={{ position: "absolute", left: 50, right: 50, bottom: 110 }}>
-              <Pill style={{ fontSize: 28, background: "rgba(11,11,11,.7)" }}><span style={{ color: C.y }}>★★★★★</span> 5,0 no Google · 294 avaliações</Pill>
-              <Words text="A barbearia com o seu estilo." delay={22} size={128} accentFrom={4} style={{ marginTop: 30 }} />
-              <div style={{ marginTop: 40, background: C.y, color: "#000", fontWeight: 800, fontSize: 40, textAlign: "center", padding: "34px 0", borderRadius: 28, boxShadow: `0 0 0 ${(f % 40) / 2}px rgba(255,200,0,${0.5 - (f % 40) / 80})` }}>Agendar em 1 minuto</div>
-            </div>
-          </div>
-          <div style={{ background: C.y, color: "#000", fontFamily: anton, fontSize: 60, padding: "26px 0", whiteSpace: "nowrap", overflow: "hidden" }}>
-            <div style={{ transform: `translateX(${-f * 6}px)` }}>CORTE ✦ BARBA ✦ BARBOTERAPIA ✦ DEGRADÊ ✦ SELAGEM ✦ LUZES ✦ CORTE ✦ BARBA ✦ BARBOTERAPIA</div>
-          </div>
-          <div style={{ padding: 50, display: "grid", gap: 26 }}>
-            {[["Corte", "R$ 50", false], ["Corte e barba", "R$ 90", true], ["Corte, barba e sobrancelha", "R$ 110", false]].map(([n, p, y]) => (
-              <div key={n as string} style={{ borderRadius: 36, padding: 40, background: y ? C.y : C.bg2, color: y ? "#000" : C.ink, display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
-                <div style={{ fontFamily: anton, fontSize: 58, textTransform: "uppercase", maxWidth: 380, lineHeight: 1 }}>{n}</div>
-                <div style={{ fontFamily: anton, fontSize: 76 }}>{p}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </Phone>
-    </Scene>
+    <div style={{ position: "absolute", left: 80, right: 80, top, borderRadius: 34, overflow: "hidden", background: "#1b1b1b", boxShadow: "0 60px 140px -40px rgba(255,200,0,.35), 0 0 0 3px #333", transform: `translateY(${(1 - s) * 500}px) scale(${0.9 + s * 0.1})`, opacity: s }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "22px 26px", background: "#232323" }}>
+        {["#ff5f57", "#febc2e", "#28c840"].map((c) => <span key={c} style={{ width: 22, height: 22, borderRadius: 99, background: c }} />)}
+        <div style={{ marginLeft: 18, flex: 1, background: "#111", borderRadius: 99, padding: "12px 26px", fontSize: 30, color: C.mute }}>{url.slice(0, chars)}<span style={{ opacity: f % 30 < 15 ? 1 : 0 }}>|</span></div>
+      </div>
+      <div style={{ position: "relative", width: "100%", aspectRatio: "1374 / 868", overflow: "hidden" }}>
+        <Img src={img(src)} style={{ width: "100%", height: "100%", objectFit: "cover", transformOrigin: "30% 40%", transform: `scale(${1 + zoom * ease(f, delay + 40, delay + 200)})`, opacity: ease(f, delay + 30, delay + 44) }} />
+      </div>
+    </div>
   );
 };
 
-/* 4. Agendamento */
+const Itens: React.FC<{ itens: string[]; top: number; start: number }> = ({ itens, top, start }) => {
+  const f = useCurrentFrame();
+  return (
+    <div style={{ position: "absolute", left: 80, right: 80, top, display: "grid", gap: 28 }}>
+      {itens.map((t, i) => {
+        const k = ease(f, start + i * 12, start + 18 + i * 12);
+        return (
+          <div key={t} style={{ display: "flex", alignItems: "center", gap: 26, fontSize: 48, fontWeight: 700, opacity: k, transform: `translateX(${(1 - k) * -70}px)` }}>
+            <span style={{ flex: "none", width: 60, height: 60, borderRadius: 99, background: C.y, color: "#000", display: "grid", placeItems: "center", fontSize: 34, fontWeight: 900 }}>✓</span>{t}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+/* 3. Site novo, já no ar */
+const Site: React.FC = () => (
+  <Scene dur={dur("site")}>
+    <Caption kicker="1. Site novo" title="Já está no ar" />
+    <Browser src="images/telas/site-hero-desk.jpg" url="vnbarber-site.vercel.app" top={470} delay={6} zoom={0.12} />
+    <Itens top={1200} start={70} itens={["Agendar em 1 minuto, sem cadastro", "Fotos reais, preços e barbeiros", "Feito pro Google de BH", "Celular e computador"]} />
+  </Scene>
+);
+
+/* 4. App de verdade: telas reais, com os toques */
+const Toque: React.FC<{ x: number; y: number; at: number }> = ({ x, y, at }) => {
+  const f = useCurrentFrame();
+  if (f < at || f > at + 24) return null;
+  const k = ease(f, at, at + 24);
+  return <div style={{ position: "absolute", left: x - 70, top: y - 70, width: 140, height: 140, borderRadius: 999, border: "8px solid rgba(255,200,0,.9)", background: "rgba(255,200,0,.25)", transform: `scale(${0.4 + k * 0.9})`, opacity: 1 - k }} />;
+};
+
 const Agenda: React.FC = () => {
   const f = useCurrentFrame();
-  const passo = f < 80 ? 0 : f < 150 ? 1 : f < 220 ? 2 : 3;
-  const titulos = ["Serviço", "Barbeiro", "Dia e hora", "Confirmado"];
-  const tap = (start: number) => ease(f, start, start + 6) - ease(f, start + 6, start + 14);
+  const k = 756 / 486; // escala das telas capturadas no celular
+  const telas = [
+    { src: "images/telas/app-home.jpg", de: 0, ate: 100 },
+    { src: "images/telas/app-dia.jpg", de: 100, ate: 200 },
+    { src: "images/telas/app-pronto.jpg", de: 200, ate: 400 },
+  ];
+  const legenda = f < 100 ? "Abre o app e escolhe o serviço" : f < 200 ? "Escolhe o dia e o horário" : "Pronto: salvo e confirmado no WhatsApp";
   return (
     <Scene dur={dur("agenda")}>
-      <Caption kicker="2. App de agendamento" title="Marca em 4 toques" />
-      <Phone delay={6}>
-        <div style={{ padding: "60px 50px", height: "100%", display: "flex", flexDirection: "column", gap: 30 }}>
-          <div style={{ fontSize: 30, color: C.mute }}>Passo {Math.min(passo + 1, 4)} de 4</div>
-          <div style={{ fontFamily: anton, fontSize: 80, textTransform: "uppercase", marginTop: -20 }}>{titulos[passo]}</div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 12 }}>{[0, 1, 2, 3].map((i) => <div key={i} style={{ height: 10, borderRadius: 9, background: i <= passo ? C.y : "#2a2a2a" }} />)}</div>
-          {passo === 0 && ["Corte", "Corte e barba", "Barba", "Barboterapia"].map((n, i) => {
-            const on = i === 1 && f > 50;
-            return (
-              <div key={n} style={{ borderRadius: 30, padding: "34px 36px", border: `3px solid ${on ? C.y : C.line}`, background: on ? "#1e1804" : C.bg2, display: "flex", justifyContent: "space-between", fontSize: 44, fontWeight: 700, transform: i === 1 ? `scale(${1 - tap(44) * 0.04})` : undefined }}>
-                <span>{n}</span><span style={{ color: C.y }}>{["R$ 50", "R$ 90", "R$ 40", "R$ 50"][i]}</span>
-              </div>
-            );
-          })}
-          {passo === 1 && (
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
-              {["Ale", "Geovanne", "Mikael", "Vinicius"].map((n, i) => {
-                const on = i === 2 && f > 120;
-                return (
-                  <div key={n} style={{ borderRadius: 34, padding: 34, border: `3px solid ${on ? C.y : C.line}`, background: on ? "#1e1804" : C.bg2, display: "flex", flexDirection: "column", alignItems: "center", gap: 18, transform: i === 2 ? `scale(${1 - tap(114) * 0.05})` : undefined }}>
-                    <div style={{ width: 150, height: 150, borderRadius: 99, background: on ? C.y : "#e9e4d8", color: "#000", fontFamily: anton, fontSize: 80, display: "grid", placeItems: "center" }}>{n[0]}</div>
-                    <div style={{ fontSize: 42, fontWeight: 700 }}>{n}</div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-          {passo === 2 && (
-            <>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(6,1fr)", gap: 12 }}>
-                {["seg 29", "ter 30", "qua 31", "sex 2", "sáb 3", "seg 5"].map((d, i) => (
-                  <div key={d} style={{ borderRadius: 24, padding: "20px 0", textAlign: "center", background: i === 0 ? C.y : C.bg2, color: i === 0 ? "#000" : C.ink, fontSize: 28, fontWeight: 700 }}>{d.split(" ")[0]}<div style={{ fontSize: 46 }}>{d.split(" ")[1]}</div></div>
-                ))}
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 16 }}>
-                {["9:00", "10:30", "11:00", "13:30", "14:00", "15:30", "16:00", "17:30", "18:00"].map((h) => {
-                  const on = h === "15:30" && f > 190;
-                  return <div key={h} style={{ borderRadius: 22, padding: "28px 0", textAlign: "center", fontSize: 40, fontWeight: 700, background: on ? C.y : C.bg2, color: on ? "#000" : C.ink, border: `2px solid ${on ? C.y : C.line}`, transform: h === "15:30" ? `scale(${1 - tap(184) * 0.06})` : undefined }}>{h}</div>;
-                })}
-              </div>
-            </>
-          )}
-          {passo === 3 && (() => {
-            const k = ease(f, 222, 240);
-            return (
-              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 34, marginTop: 60, textAlign: "center" }}>
-                <div style={{ width: 260, height: 260, borderRadius: 999, background: C.y, display: "grid", placeItems: "center", transform: `scale(${0.5 + k * 0.5})` }}>
-                  <svg width="140" height="140" viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="#000" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="20" strokeDashoffset={20 - k * 20} /></svg>
-                </div>
-                <div style={{ fontFamily: anton, fontSize: 84, textTransform: "uppercase" }}>Horário marcado</div>
-                <div style={{ fontSize: 42, color: C.mute }}>Segunda, 29/12 às 15:30<br />Corte e barba com Mikael</div>
-                <div style={{ fontSize: 34, background: "#0f2a18", border: `2px solid ${C.wa}`, borderRadius: 28, padding: "24px 30px", color: "#c7f5d6" }}>Confirmação e lembrete chegam no WhatsApp</div>
-              </div>
-            );
-          })()}
-        </div>
+      <Caption kicker="2. App da VN" title="Marca em 4 toques" />
+      <Phone delay={6} top={480}>
+        {telas.map((t) => {
+          const o = Math.min(ease(f, t.de, t.de + 10), ease(f, t.ate, t.ate + 10, 1, 0));
+          const y = (1 - ease(f, t.de, t.de + 14)) * 40;
+          return <Img key={t.src} src={img(t.src)} style={{ position: "absolute", left: 0, top: 0, width: 756, height: 980 * k, objectFit: "cover", opacity: t.de === 0 ? Math.min(1, ease(f, t.ate, t.ate + 10, 1, 0)) : o, transform: `translateY(${y}px)` }} />;
+        })}
+        <Toque x={240 * k} y={510 * k} at={70} />
+        <Toque x={418 * k} y={440 * k} at={160} />
+        <Toque x={405 * k} y={937 * k} at={182} />
       </Phone>
+      <div key={legenda} style={{ position: "absolute", left: 80, right: 80, top: 380, fontSize: 40, fontWeight: 700, color: C.mute }}>{legenda}</div>
     </Scene>
   );
 };
 
-/* 5. Pix pelo Asaas */
+/* 5. Site oferece o app: fixar na tela inicial */
+const Instala: React.FC = () => {
+  const f = useCurrentFrame();
+  const s = useSpring(110, 10);
+  const apps = ["#3b82f6", "#ef4444", "#22c55e", "#a855f7", "#f97316", "#06b6d4", "#eab308"];
+  return (
+    <Scene dur={dur("instala")}>
+      <Caption kicker="3. Sem loja de apps" title="O site oferece o app" />
+      <Browser src="images/telas/site-app-desk.jpg" url="vnbarber-site.vercel.app/#app" top={470} delay={4} />
+      <div style={{ position: "absolute", left: 140, right: 140, top: 1180, borderRadius: 60, padding: 50, background: "linear-gradient(160deg,#2b2b2b,#141414)", border: "3px solid #333", opacity: ease(f, 80, 96), transform: `translateY(${(1 - ease(f, 80, 100)) * 80}px)` }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 40, justifyItems: "center" }}>
+          {apps.map((c, i) => <div key={i} style={{ width: 150, height: 150, borderRadius: 38, background: c, opacity: 0.55 }} />)}
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, transform: `scale(${s}) translateY(${(1 - s) * -200}px)` }}>
+            <Img src={img("images/logo-simbolo.webp")} style={{ width: 150, height: 150, borderRadius: 38, background: "#0b0b0b", boxShadow: `0 0 0 ${4 + Math.sin(f / 6) * 3}px ${C.y}` }} />
+          </div>
+        </div>
+        <div style={{ textAlign: "center", marginTop: 34, fontSize: 40, fontWeight: 800, opacity: ease(f, 130, 145) }}>VN Barber na tela inicial</div>
+      </div>
+    </Scene>
+  );
+};
+
+/* 6. Pix pelo Asaas */
 const Pix: React.FC = () => {
   const f = useCurrentFrame();
   const pago = f > 95;
   const k = ease(f, 95, 115);
   return (
     <Scene dur={dur("pix")}>
-      <Caption kicker="3. Pagamento antecipado" title="Pix na hora com o Asaas" />
+      <Caption kicker="4. Pagamento antecipado" title="Pix na hora com o Asaas" />
       <div style={{ position: "absolute", left: 140, right: 140, top: 700, borderRadius: 60, background: "#f5f2ea", color: "#000", padding: 60, display: "flex", flexDirection: "column", alignItems: "center", gap: 30, transform: `translateY(${(1 - ease(f, 6, 30)) * 400}px)` }}>
         <div style={{ fontSize: 40, fontWeight: 700 }}>Corte e barba · R$ 90</div>
         <div style={{ position: "relative", width: 460, height: 460 }}>
@@ -202,7 +195,7 @@ const IA: React.FC = () => {
   ];
   return (
     <Scene dur={dur("ia")}>
-      <Caption kicker="4. Atendimento com IA" title="Responde e marca sozinho, 24h" />
+      <Caption kicker="5. Atendimento com IA" title="Responde e marca sozinho, 24h" />
       <div style={{ position: "absolute", left: 80, right: 80, top: 620, bottom: 160, borderRadius: 50, background: "#ece5dd", overflow: "hidden", display: "flex", flexDirection: "column" }}>
         <div style={{ background: "#0b5e4a", color: "#fff", padding: "34px 40px", display: "flex", alignItems: "center", gap: 24 }}>
           <Img src={img("images/logo-simbolo.webp")} style={{ width: 86, height: 86, borderRadius: 99 }} />
@@ -232,10 +225,10 @@ const IA: React.FC = () => {
 const Painel: React.FC = () => {
   const f = useCurrentFrame();
   const n = (to: number, a: number) => Math.round(to * ease(f, a, a + 40));
-  const horas = ease(f, 150, 200, 0, 350);
+  const horas = ease(f, 150, 200, 0, 300);
   return (
     <Scene dur={dur("painel")}>
-      <Caption kicker="5. Painel do dono" title="Conheça cada cliente" />
+      <Caption kicker="6. Painel do dono" title="Conheça cada cliente" />
       <div style={{ position: "absolute", left: 80, right: 80, top: 640, display: "grid", gap: 30 }}>
         <div style={{ borderRadius: 44, background: C.bg2, border: `2px solid ${C.line}`, padding: 44, display: "flex", gap: 34, alignItems: "center", opacity: ease(f, 10, 25), transform: `translateY(${(1 - ease(f, 10, 30)) * 60}px)` }}>
           <div style={{ width: 150, height: 150, borderRadius: 99, background: C.y, color: "#000", fontFamily: anton, fontSize: 80, display: "grid", placeItems: "center", flex: "none" }}>R</div>
@@ -263,7 +256,7 @@ const Painel: React.FC = () => {
           <div style={{ fontSize: 36, fontWeight: 700, maxWidth: 480 }}>Tempo que a IA pode poupar por semana</div>
           <div style={{ fontFamily: anton, fontSize: 110, color: C.y }}>{Math.floor(horas / 60)}h{String(Math.round(horas % 60)).padStart(2, "0")}</div>
         </div>
-        <div style={{ fontSize: 26, color: C.mute, opacity: ease(f, 170, 190) }}>Exemplo: 70 agendamentos por semana, 5 minutos de conversa cada. Números ilustrativos.</div>
+        <div style={{ fontSize: 26, color: C.mute, opacity: ease(f, 170, 190) }}>Exemplo: 100 agendamentos por semana, 3 minutos de conversa cada. Números ilustrativos.</div>
       </div>
     </Scene>
   );
@@ -272,7 +265,7 @@ const Painel: React.FC = () => {
 /* 8. Fechamento */
 const Fim: React.FC = () => {
   const f = useCurrentFrame();
-  const itens = ["Site novo", "App de agendamento", "Pix e Plano Gold no Asaas", "IA no WhatsApp", "Painel de clientes"];
+  const itens = ["Site novo no ar", "App na tela do celular", "Pix e Plano Gold no Asaas", "IA no WhatsApp", "Painel de clientes"];
   return (
     <Scene dur={dur("fim")} bg={C.y}>
       <div style={{ position: "absolute", left: 80, right: 80, top: 220, color: "#000" }}>
@@ -302,6 +295,7 @@ export const Apresentacao: React.FC = () => (
     <Sequence from={at("hoje")} durationInFrames={dur("hoje")}><Hoje /></Sequence>
     <Sequence from={at("site")} durationInFrames={dur("site")}><Site /></Sequence>
     <Sequence from={at("agenda")} durationInFrames={dur("agenda")}><Agenda /></Sequence>
+    <Sequence from={at("instala")} durationInFrames={dur("instala")}><Instala /></Sequence>
     <Sequence from={at("pix")} durationInFrames={dur("pix")}><Pix /></Sequence>
     <Sequence from={at("ia")} durationInFrames={dur("ia")}><IA /></Sequence>
     <Sequence from={at("painel")} durationInFrames={dur("painel")}><Painel /></Sequence>
